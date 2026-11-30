@@ -1,24 +1,30 @@
 # Question Paper Maker
 
-Standalone compact and professional question paper builder.
+Standalone web application for building compact and professional question papers.
 
-## Project source
-The first working source bundle has been generated in this ChatGPT conversation as `question-paper-maker.zip`. The repository currently contains this README only; the application source files have not yet been uploaded.
+## Features in this starter release
+- Add/edit/delete/reorder MCQ and subjective questions
+- Rich-text editing toolbar (bold, italic, underline, lists, alignment)
+- Question bank saved in browser localStorage
+- Import CSV and JSON; export JSON and CSV
+- Paper details: institution, exam, class, subject, duration, maximum marks
+- Compact / professional layouts, one/two columns, font size, spacing, A4/A5, portrait/landscape
+- Live print preview and browser Print / Save as PDF
+- Separate answer key printout
 
-## Run locally after extracting the source bundle
+## Run locally
 ```bash
 npm install
 npm start
 ```
+Open http://localhost:3000
 
-## Planned features in the first version
-- MCQ and subjective question builder
-- Browser-local question bank
-- CSV, JSON and XLSX import; CSV and JSON export
-- Compact and professional layouts
-- One- and two-column page layout
-- A4/A5/Letter/Legal page setup
-- Live print preview and browser Save as PDF
-- Separate answer-key output
+## CSV format
+Headers:
+`type,question,optionA,optionB,optionC,optionD,answer,marks,explanation,section`
+- `type`: mcq, short, long, very-short, numerical, fill, true-false
+- For MCQ, `answer` may be A/B/C/D or the exact option text.
+- For subjective questions, leave option columns and answer blank.
 
-CSV headers: `type,question,optionA,optionB,optionC,optionD,answer,marks,explanation,subject,chapter,section`.
+## Notes
+This is a self-contained first version. Data is stored in the current browser profile. Use Export JSON regularly for backup. Cloud sync, login, collaborative editing, advanced equation editor, and image upload are planned extensions.

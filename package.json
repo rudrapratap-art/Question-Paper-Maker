@@ -1,0 +1,14 @@
+{
+  "name": "question-paper-maker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone compact and professional question paper builder",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
