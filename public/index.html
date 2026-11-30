@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Question Paper Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brandmark">QP</div><div><strong>Question Paper Maker</strong><small>Compact • Professional • Editable</small></div></div>
+  <div class="top-actions">
+    <button class="btn ghost" id="importBtn">Import</button><input id="fileInput" type="file" accept=".csv,.json,.xlsx,.xls" hidden>
+    <button class="btn ghost" id="exportBtn">Export Bank</button>
+    <button class="btn primary" id="printBtn">Export PDF / Print</button>
+  </div>
+</header>
+<div class="app-shell">
+<aside class="sidebar">
+  <button class="nav active" data-tab="builder">▤ <span>Paper Builder</span></button>
+  <button class="nav" data-tab="bank">▦ <span>Question Bank</span><b id="bankCount">0</b></button>
+  <button class="nav" data-tab="layout">⚙ <span>Layout Settings</span></button>
+  <div class="side-note"><strong>Quick tip</strong><p>Use compact layout with two columns and inline options to fit more questions per page.</p></div>
+</aside>
+<main class="main">
+<section id="builder" class="tab-page active">
+  <div class="page-heading"><div><div class="eyebrow">CREATE EXAM</div><h1>Paper Builder</h1><p>Prepare your question paper and preview the printable pages.</p></div><button class="btn primary" id="addQuestionTop">＋ Add Question</button></div>
+  <div class="workspace">
+    <div class="editor-column">
+      <div class="panel">
+        <div class="panel-title"><div><h2>Paper Details</h2><p>Information shown in the paper header</p></div><span class="pill">DOCUMENT</span></div>
+        <div class="form-grid">
+          <label class="span2">School / Institution Name<input id="school" placeholder="e.g. ABC Public School"></label>
+          <label>Examination<input id="exam" placeholder="Annual Examination 2026"></label>
+          <label>Class / Course<input id="className" placeholder="Class 10"></label>
+          <label>Subject<input id="subject" placeholder="Science"></label>
+          <label>Session<input id="session" placeholder="2026–27"></label>
+          <label>Time<input id="duration" placeholder="3 Hours"></label>
+          <label>Maximum Marks<input id="maxMarks" type="number" min="0" value="80"></label>
+        </div>
+        <div class="inline-checks"><label><input type="checkbox" id="showRoll" checked> Roll number line</label><label><input type="checkbox" id="showInstructions" checked> General instructions</label></div>
+        <label class="full-label" id="instructionsWrap">Instructions<textarea id="instructions" rows="2">All questions are compulsory. Write answers neatly.</textarea></label>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><div><h2>Questions <span id="questionCount" class="count">0</span></h2><p>Add questions manually or select from the question bank.</p></div><button class="btn small" id="addQuestion">＋ Add</button></div>
+        <div id="questionList" class="question-list"><div class="empty">No questions yet. Click “Add Question” to begin.</div></div>
+      </div>
+    </div>
+    <div class="preview-column">
+      <div class="preview-toolbar"><div><strong>Live Preview</strong><small id="previewMeta">A4 • Compact</small></div><button class="btn small" id="refreshPreview">↻ Refresh</button></div>
+      <div class="paper-stage"><article id="paperPreview" class="paper compact"></article></div>
+    </div>
+  </div>
+</section>
+<section id="bank" class="tab-page">
+  <div class="page-heading"><div><div class="eyebrow">YOUR LIBRARY</div><h1>Question Bank</h1><p>Store reusable MCQs, theory questions and numericals.</p></div><div class="heading-actions"><button class="btn ghost" id="downloadTemplate">CSV Template</button><button class="btn primary" id="newBankQuestion">＋ Add Question</button></div></div>
+  <div class="panel">
+    <div class="bank-tools"><input id="searchBank" placeholder="Search questions, subject or chapter…"><select id="filterType"><option value="">All question types</option><option value="mcq">MCQ</option><option value="very-short">Very short</option><option value="short">Short answer</option><option value="long">Long answer</option><option value="numerical">Numerical</option><option value="fill">Fill blanks</option><option value="true-false">True / False</option></select><button class="btn small" id="addSelected">Add selected to paper →</button></div>
+    <div id="bankList" class="bank-list"></div>
+  </div>
+</section>
+<section id="layout" class="tab-page">
+  <div class="page-heading"><div><div class="eyebrow">PAGE DESIGN</div><h1>Layout Settings</h1><p>Control how densely questions are arranged on the printed page.</p></div></div>
+  <div class="settings-grid">
+    <div class="panel">
+      <h2>Page setup</h2>
+      <div class="setting"><label>Paper size</label><select id="pageSize"><option>A4</option><option>A5</option><option>Letter</option><option>Legal</option></select></div>
+      <div class="setting"><label>Orientation</label><select id="orientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></div>
+      <div class="setting"><label>Layout style</label><select id="layoutStyle"><option value="compact">Compact</option><option value="professional">Professional</option></select></div>
+      <div class="setting"><label>Columns</label><select id="columns"><option value="2">Two columns</option><option value="1">One column</option></select></div>
+      <div class="setting"><label>Options layout</label><select id="optionLayout"><option value="inline">Inline (A) … (B) …</option><option value="grid">Two options per row</option><option value="vertical">Vertical</option></select></div>
+    </div>
+    <div class="panel">
+      <h2>Typography & spacing</h2>
+      <div class="setting range-setting"><label>Question font size <output id="fontOut">9.5 pt</output></label><input id="fontSize" type="range" min="7" max="15" step=".5" value="9.5"></div>
+      <div class="setting range-setting"><label>Question spacing <output id="spacingOut">3 pt</output></label><input id="questionSpacing" type="range" min="0" max="14" value="3"></div>
+      <div class="setting range-setting"><label>Page margins <output id="marginOut">12 mm</output></label><input id="pageMargin" type="range" min="5" max="25" value="12"></div>
+      <div class="setting"><label>Font family</label><select id="fontFamily"><option value="Noto Sans Devanagari">Noto Sans Devanagari + Inter</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option></select></div>
+      <div class="setting"><label>Question numbering</label><select id="numbering"><option value="decimal">1, 2, 3…</option><option value="roman">I, II, III…</option><option value="alpha">A, B, C…</option></select></div>
+    </div>
+  </div>
+  <div class="panel"><h2>Export options</h2><div class="inline-checks"><label><input id="answerKey" type="checkbox"> Include answer key (separate pages)</label><label><input id="showMarks" type="checkbox" checked> Show marks beside questions</label><label><input id="showSection" type="checkbox" checked> Show section headings</label></div><p class="muted">Choose “Export PDF / Print” to open your browser's print dialog. Select “Save as PDF” as the destination.</p></div>
+</section>
+</main>
+</div>
+<div id="modal" class="modal hidden"><div class="modal-card"><div class="modal-head"><h2 id="modalTitle">Add Question</h2><button id="closeModal" class="icon-btn">✕</button></div>
+  <div class="form-grid">
+    <label>Question type<select id="qType"><option value="mcq">MCQ</option><option value="very-short">Very short answer</option><option value="short">Short answer</option><option value="long">Long answer</option><option value="numerical">Numerical</option><option value="fill">Fill in the blanks</option><option value="true-false">True / False</option></select></label>
+    <label>Marks<input id="qMarks" type="number" min="0" step=".5" value="1"></label>
+    <label class="span2">Question text<div id="qText" class="rich-editor" contenteditable="true" data-placeholder="Type your question here…"></div><div class="formatbar"><button data-cmd="bold"><b>B</b></button><button data-cmd="italic"><i>I</i></button><button data-cmd="underline"><u>U</u></button><button data-cmd="insertUnorderedList">• List</button><button data-cmd="justifyLeft">Left</button><button data-cmd="justifyCenter">Center</button></div></label>
+    <div id="optionsFields" class="span2 option-fields">
+      <label>Option A<input id="optA" placeholder="Option A"></label><label>Option B<input id="optB" placeholder="Option B"></label><label>Option C<input id="optC" placeholder="Option C"></label><label>Option D<input id="optD" placeholder="Option D"></label>
+      <label>Correct answer<select id="qAnswer"><option value="">Not specified</option><option>A</option><option>B</option><option>C</option><option>D</option></select></label>
+    </div>
+    <label class="span2">Explanation / model answer (optional)<textarea id="qExplanation" rows="2" placeholder="Answer explanation…"></textarea></label>
+    <label>Subject<input id="qSubject" placeholder="Science"></label><label>Chapter<input id="qChapter" placeholder="Electricity"></label>
+    <label class="span2">Section heading<input id="qSection" placeholder="Section A – Multiple Choice Questions"></label>
+  </div>
+  <div class="modal-actions"><button class="btn ghost" id="cancelModal">Cancel</button><button class="btn primary" id="saveQuestion">Save Question</button></div>
+</div></div>
+<div id="toast" class="toast"></div>
+<script src="/app.js"></script>
+</body></html>
